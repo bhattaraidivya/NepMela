@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# IDE & Editor
+.vscode/
+.cursor/
+.codegraph/
+.vscode-server/
+*.swp
+*.swo
+
+# Testing
+.playwright-mcp/
+playwright-report/
+
+# Uploads
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+.notes
+.backend-notes
+.frontend-notes
+id.py

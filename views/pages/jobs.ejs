@@ -1,0 +1,199 @@
+<% if (locals.layout === 'dashboard') { %>
+<%- include('../partials/dashboard-wrapper-start') %>
+<% } else { %>
+<%- include('../partials/header') %>
+<% } %>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 2rem; z-index: 10;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Filters</h5>
+                        <% if (currentUser && currentUser.role === 'customer') { %>
+                            <a href="/jobs/create" class="btn btn-primary btn-sm rounded-pill"><i class="bi bi-plus-lg"></i></a>
+                        <% } %>
+                    </div>
+                    
+                    <form action="/jobs" method="GET" id="jobSearchForm">
+                        <div class="mb-3">
+                            <label for="keyword" class="form-label small fw-semibold text-muted">Search</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="keyword" name="keyword" 
+                                    placeholder="Keywords..." value="<%= filters.keyword %>">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="category_id" class="form-label small fw-semibold text-muted">Category</label>
+                            <select class="form-select form-select-sm" id="category_id" name="category_id">
+                                <option value="">All Categories</option>
+                                <% categories.forEach(cat => { %>
+                                    <option value="<%= cat.id %>" <%= filters.category_id === String(cat.id) ? 'selected' : '' %>><%= cat.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="location" class="form-label small fw-semibold text-muted">Location</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-geo-alt text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="location" name="location" 
+                                    placeholder="e.g. Kathmandu" value="<%= filters.location %>">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-muted">Budget Range</label>
+                            <div class="d-flex gap-2 align-items-center">
+                                <input type="number" class="form-control form-control-sm" name="minBudget" placeholder="Min" value="<%= filters.minBudget %>">
+                                <span class="text-muted small">to</span>
+                                <input type="number" class="form-control form-control-sm" name="maxBudget" placeholder="Max" value="<%= filters.maxBudget %>">
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                            <a href="/jobs" class="btn btn-outline-secondary btn-sm">Clear All</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Available Gigs</h2>
+                    <p class="text-muted small mb-0">Browse event projects and submit your proposals</p>
+                </div>
+                <div class="text-muted small">
+                    <span class="fw-bold text-dark"><%= jobs.length %></span> gigs found
+                </div>
+            </div>
+
+            <% if (jobs && jobs.length > 0) { %>
+                <div class="row g-4">
+                    <% jobs.forEach(job => { %>
+                        <div class="col-12">
+                            <div class="card h-100 border-0 shadow-sm hover-lift job-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <span class="badge bg-light text-primary mb-2"><%= job.category_name %></span>
+                                            <h5 class="fw-bold mb-1">
+                                                <a href="/jobs/<%= job.id %>" class="text-dark text-decoration-none stretched-link">
+                                                    <%= job.title %>
+                                                </a>
+                                            </h5>
+                                            <div class="d-flex align-items-center gap-3 text-muted small">
+                                                <span><i class="bi bi-person-circle me-1"></i><%= job.customer_first_name %> <%= job.customer_last_name %></span>
+                                                <% if (job.event_location) { %>
+                                                    <span><i class="bi bi-geo-alt me-1"></i><%= job.event_location %></span>
+                                                <% } %>
+                                                <span><i class="bi bi-clock me-1"></i><%= new Date(job.created_at).toLocaleDateString() %></span>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="fw-bold text-success">NPR <%= Number(job.budget_min).toLocaleString() %> - <%= Number(job.budget_max).toLocaleString() %></div>
+                                            <div class="text-muted small mt-1"><%= job.proposal_count || 0 %> proposals</div>
+                                        </div>
+                                    </div>
+                                    <p class="text-muted small mb-0 line-clamp-2">
+                                        <%= job.description %>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <img src="/images/no-results.svg" alt="No results" class="mb-4" style="max-width: 200px; opacity: 0.5;">
+                        <h4>No gigs found</h4>
+                        <p class="text-muted">Try adjusting your filters or search terms.</p>
+                        <a href="/jobs" class="btn btn-primary btn-sm">Clear All Filters</a>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-lift { transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
+    .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,.08) !important; }
+    .job-card { border-left: 4px solid transparent !important; transition: border-color 0.2s; }
+    .job-card:hover { border-left-color: var(--bs-primary) !important; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+
+<!-- Autocomplete Logic -->
+<script>
+    (function () {
+        const input = document.getElementById('keyword');
+        if (!input) return;
+
+        const dropdown = document.createElement('div');
+        dropdown.className = 'autocomplete-dropdown shadow-sm border rounded-3';
+        input.parentElement.parentElement.appendChild(dropdown);
+
+        let debounceTimer;
+
+        input.addEventListener('input', function () {
+            const q = this.value.trim();
+            clearTimeout(debounceTimer);
+            if (q.length < 2) { dropdown.classList.remove('show'); return; }
+
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch('/jobs/api/search?q=' + encodeURIComponent(q));
+                    const items = await res.json();
+                    if (items.length === 0) { dropdown.classList.remove('show'); return; }
+
+                    dropdown.innerHTML = items.map(item => `
+                        <div class="autocomplete-item p-2 border-bottom cursor-pointer" onclick="window.location.href='/jobs/${item.id}'">
+                            <div class="fw-bold small text-dark">${item.title}</div>
+                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                <span class="text-muted" style="font-size: 0.7rem;">${item.category_name} • ${item.customer_name}</span>
+                                <span class="text-success fw-bold" style="font-size: 0.75rem;">NPR ${Number(item.budget_min).toLocaleString()} - ${Number(item.budget_max).toLocaleString()}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                    dropdown.classList.add('show');
+                } catch (e) { dropdown.classList.remove('show'); }
+            }, 300);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!input.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.remove('show');
+        });
+    })();
+</script>
+
+<style>
+    .autocomplete-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        z-index: 1000;
+        max-height: 300px;
+        overflow-y: auto;
+        display: none;
+    }
+    .autocomplete-dropdown.show { display: block; }
+    .autocomplete-item:hover { background-color: #f8f9fa; cursor: pointer; }
+</style>
+
+<% if (locals.layout === 'dashboard') { %>
+<%- include('../partials/dashboard-wrapper-end') %>
+<% } else { %>
+<%- include('../partials/tail') %>
+<% } %>
